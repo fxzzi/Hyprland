@@ -13,7 +13,7 @@ static std::unordered_map<std::string, eTF> const table = {{"default", TF_DEFAUL
 eTF                                               NTransferFunction::fromString(const std::string tfName) {
     auto it = table.find(tfName);
     if (it == table.end())
-        return TF_DEFAULT;
+        return TF_GAMMA22;
     return it->second;
 }
 
@@ -25,10 +25,16 @@ std::string NTransferFunction::toString(eTF tf) {
     return "";
 }
 
+// auto is only for monitor rules, to follow this option
+static eTF fromGlobalString(const std::string& tfName) {
+    const auto TF = fromString(tfName);
+    return TF == TF_AUTO ? TF_GAMMA22 : TF;
+}
+
 eTF NTransferFunction::fromConfig() {
     static auto PSDREOTF = CConfigValue<Config::STRING>("render:cm_sdr_eotf");
-    static auto sdrEOTF  = NTransferFunction::fromString(*PSDREOTF);
-    static auto P        = Event::bus()->m_events.config.reloaded.listen([]() { sdrEOTF = NTransferFunction::fromString(*PSDREOTF); });
+    static auto sdrEOTF  = fromGlobalString(*PSDREOTF);
+    static auto P        = Event::bus()->m_events.config.reloaded.listen([]() { sdrEOTF = fromGlobalString(*PSDREOTF); });
 
     return sdrEOTF;
 }

@@ -492,11 +492,7 @@ static NColorManagement::eTransferFunction chooseTF(NTransferFunction::eTF tf) {
         case NTransferFunction::TF_DEFAULT:
         case NTransferFunction::TF_SRGB: return NColorManagement::CM_TRANSFER_FUNCTION_SRGB;
 
-        case NTransferFunction::TF_AUTO: // use global setting
-            switch (sdrEOTF) {
-                case NTransferFunction::TF_AUTO: return NColorManagement::CM_TRANSFER_FUNCTION_GAMMA22;
-                default: return chooseTF(sdrEOTF);
-            }
+        case NTransferFunction::TF_AUTO: return chooseTF(sdrEOTF); // use global setting
 
         default: UNREACHABLE();
     }
