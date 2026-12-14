@@ -38,3 +38,12 @@ eTF NTransferFunction::fromConfig() {
 
     return sdrEOTF;
 }
+
+// whether an srgb tagged source is decoded as gamma 2.2. v1 srgb is ambiguous and usually means gamma 2.2
+bool NTransferFunction::decodeSRGBAsGamma22(bool v1SRGB) {
+    switch (fromConfig()) {
+        case TF_FORCED_GAMMA22: return true;
+        case TF_GAMMA22: return v1SRGB;
+        default: return false;
+    }
+}

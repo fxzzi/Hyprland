@@ -2489,14 +2489,22 @@ uint32_t CMonitor::getPreferredReadFormat() {
 
 bool CMonitor::needsCM() {
     const auto SRC_DESC = getFSImageDescription();
-    return SRC_DESC.has_value() && SRC_DESC.value() != m_imageDescription;
+    if (!SRC_DESC.has_value() || SRC_DESC.value() == m_imageDescription)
+        return false;
+
+    auto src = SRC_DESC.value()->value();
+    if (src.transferFunction == CM_TRANSFER_FUNCTION_SRGB && NTransferFunction::decodeSRGBAsGamma22(src.v1SRGB))
+        src.transferFunction = CM_TRANSFER_FUNCTION_GAMMA22;
+
+    src.v1SRGB = false;
+    return src != m_imageDescription->value();
 }
 
-static bool isCompatibleTF(eTransferFunction sourceTF, eTransferFunction targetTF) {
+static bool isCompatibleTF(const SImageDescription& source, eTransferFunction targetTF) {
+    const auto  sourceTF   = source.transferFunction;
     static auto PNONSHADER = CConfigValue<Config::INTEGER>("render:non_shader_cm");
-    const auto  sdrEOTF    = NTransferFunction::fromConfig();
     return sourceTF == targetTF                                                                                                         // same
-        || (sdrEOTF == NTransferFunction::TF_FORCED_GAMMA22 && sourceTF == NColorManagement::CM_TRANSFER_FUNCTION_SRGB                  // forced source gamma22 to output gamma22
+        || (sourceTF == NColorManagement::CM_TRANSFER_FUNCTION_SRGB && NTransferFunction::decodeSRGBAsGamma22(source.v1SRGB)            // forced source gamma22 to output gamma22
             && targetTF == NColorManagement::CM_TRANSFER_FUNCTION_GAMMA22)                                                              //
         || (*PNONSHADER == CM_NS_ONDEMAND                                                                                               // FIXME incorrect but good enough for DS
             && (sourceTF == NColorManagement::CM_TRANSFER_FUNCTION_GAMMA22 || sourceTF == NColorManagement::CM_TRANSFER_FUNCTION_SRGB)  //
@@ -2534,9 +2542,9 @@ bool CMonitor::canNoShaderCM(bool forDSmode) {
 
     // only primaries differ
     return (
-        isCompatibleTF(SRC_DESC_VALUE.transferFunction, DST_DESC->value().transferFunction) //
-        && SRC_DESC_VALUE.transferFunctionPower == DST_DESC->value().transferFunctionPower  //
-        && SAME_RANGE                                                                       //
+        isCompatibleTF(SRC_DESC_VALUE, DST_DESC->value().transferFunction)                 //
+        && SRC_DESC_VALUE.transferFunctionPower == DST_DESC->value().transferFunctionPower //
+        && SAME_RANGE                                                                      //
         && (!inHDR() || SRC_DESC_VALUE.luminances == DST_DESC->value().luminances)
         // not used by shaders atm
         // && SRC_DESC_VALUE.masteringLuminances == m_imageDescription->value().masteringLuminances && SRC_DESC_VALUE.maxCLL == m_imageDescription->value().maxCLL && SRC_DESC_VALUE.maxFALL == m_imageDescription->value().maxFALL

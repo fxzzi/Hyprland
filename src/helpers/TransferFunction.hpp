@@ -16,4 +16,5 @@ namespace NTransferFunction {
     std::string toString(eTF tf);
 
     eTF         fromConfig();
+    bool        decodeSRGBAsGamma22(bool v1SRGB);
 }

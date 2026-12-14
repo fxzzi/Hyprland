@@ -646,6 +646,7 @@ CColorManagementParametricCreator::CColorManagementParametricCreator(SP<CWpImage
         }
 
         m_settings.transferFunction = convertTransferFunction(sc<wpColorManagerV1TransferFunction>(tf));
+        m_settings.v1SRGB           = tf == WP_COLOR_MANAGER_V1_TRANSFER_FUNCTION_SRGB;
         m_valuesSet |= PC_TF;
     });
     m_resource->setSetTfPower([this](CWpImageDescriptionCreatorParamsV1* r, uint32_t eexp) {
