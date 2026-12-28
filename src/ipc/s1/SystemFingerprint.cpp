@@ -133,6 +133,7 @@ static constexpr auto OPT_PREFIXES = std::to_array<std::string_view>({
     "cursor:no_break_fs_vrr",
     "general:allow_tearing",
     "misc:vrr",
+    "misc:vrr_follow_fullscreen",
     "misc:vfr",
 });
 

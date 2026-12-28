@@ -1,15 +1,78 @@
 #include "MonitorFrameScheduler.hpp"
 #include "../config/ConfigValue.hpp"
+#include "../config/RedirectableConfigValue.hpp"
+#include "../desktop/state/FocusState.hpp"
+#include "../desktop/view/window/Window.hpp"
 #include "../Compositor.hpp"
 #include "../render/Renderer.hpp"
 #include "../eventLoop/EventLoopManager.hpp"
+#include "../eventLoop/EventLoopTimer.hpp"
+#include "../fullscreen/FullscreenController.hpp"
 #include "OutputCommitCoordinator.hpp"
 
 using namespace Render::GL;
 using namespace Monitor;
 
+static Time::steady_dur maxDeferTime() {
+    static auto PMINRATE = CRedirectableConfigValue<Config::INTEGER>("misc:vrr_follow_min_rate", "cursor:min_refresh_rate");
+    return std::chrono::microseconds(1'000'000 / *PMINRATE);
+}
+
 CMonitorFrameScheduler::CMonitorFrameScheduler(PHLMONITOR m) : m_monitor(m) {
-    ;
+    m_deferTimer = makeShared<EventLoop::CEventLoopTimer>(
+        std::nullopt,
+        [m = m_monitor](SP<EventLoop::CEventLoopTimer>, void*) {
+            if (m)
+                m->scheduleFrame(Aquamarine::IOutput::AQ_SCHEDULE_RENDER_MONITOR);
+        },
+        nullptr);
+    EventLoop::mgr()->addTimer(m_deferTimer);
+}
+
+CMonitorFrameScheduler::~CMonitorFrameScheduler() {
+    if (EventLoop::mgr())
+        EventLoop::mgr()->removeTimer(m_deferTimer);
+}
+
+bool CMonitorFrameScheduler::canFollow(PHLWINDOW window) const {
+    static auto PFOLLOW = CRedirectableConfigValue<Config::INTEGER>("misc:vrr_follow_fullscreen", "cursor:no_break_fs_vrr");
+
+    if (!*PFOLLOW || !window || !m_monitor || !m_monitor->m_output->state->state().adaptiveSync || m_monitor->m_tearingState.activelyTearing)
+        return false;
+
+    if (*PFOLLOW == 2 && window->getContentType() != CONTENT_TYPE_GAME)
+        return false;
+
+    return Desktop::focusState()->window() == window && Fullscreen::controller()->getFullscreenModes(m_monitor.lock()).internal == Fullscreen::FSMODE_FULLSCREEN &&
+        Fullscreen::controller()->getFullscreenWindow(m_monitor.lock()) == window;
+}
+
+void CMonitorFrameScheduler::onWindowCommit(PHLWINDOW window) {
+    if (!canFollow(window))
+        return;
+
+    m_lastFollowedCommit = Time::steadyNow();
+    m_monitor->scheduleFrame(Aquamarine::IOutput::AQ_SCHEDULE_RENDER_MONITOR);
+}
+
+bool CMonitorFrameScheduler::followingFullscreen() const {
+    return Time::steadyNow() - m_lastFollowedCommit <= maxDeferTime() && canFollow(Desktop::focusState()->window());
+}
+
+bool CMonitorFrameScheduler::shouldDefer(Aquamarine::IOutput::scheduleFrameReason reason) {
+    if (reason == Aquamarine::IOutput::AQ_SCHEDULE_RENDER_MONITOR || !followingFullscreen()) {
+        m_deferTimer->updateTimeout(std::nullopt);
+        return false;
+    }
+
+    if (!m_deferTimer->armed())
+        m_deferTimer->updateTimeout(maxDeferTime());
+
+    return true;
+}
+
+bool CMonitorFrameScheduler::hasDeferred() const {
+    return m_deferTimer->armed();
 }
 
 bool CMonitorFrameScheduler::newSchedulingEnabled() {

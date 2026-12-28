@@ -7,6 +7,7 @@
 #include "../../protocols/core/Subcompositor.hpp"
 #include "../../input/InputManager.hpp"
 #include "../../output/Monitor.hpp"
+#include "../../output/MonitorFrameScheduler.hpp"
 #include "window/WindowPresentation.hpp"
 #include "../../output/Damage.hpp"
 #include "LayerSurface.hpp"
@@ -245,6 +246,9 @@ void CSubsurface::onCommit() {
         m_lastSize     = m_wlSurface->resource()->m_current.size;
         m_lastPosition = m_subsurface->m_position;
     }
+
+    if (HADDAMAGE && m_windowParent && m_windowParent->m_monitor && m_windowParent->m_monitor->m_frameScheduler)
+        m_windowParent->m_monitor->m_frameScheduler->onWindowCommit(m_windowParent.lock());
 
     // tearing: if we are the solitary resource (e.g. wine wayland), our commits drive torn repaints
     if (const auto PWINDOW = m_windowParent.lock(); PWINDOW && PWINDOW->getSolitaryResource() == m_wlSurface->resource())

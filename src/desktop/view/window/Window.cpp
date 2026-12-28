@@ -39,6 +39,7 @@
 #include "../../../config/ConfigManager.hpp"
 #include "../../../config/shared/animation/AnimationTree.hpp"
 #include "../../../config/shared/workspace/WorkspaceRuleManager.hpp"
+#include "../../../output/MonitorFrameScheduler.hpp"
 #include "../../../state/MonitorState.hpp"
 #include "../../../state/workspace/State.hpp"
 #include "../../../state/workspace/Resolver.hpp"
@@ -1837,6 +1838,9 @@ void CWindow::commitWindow(bool initialCommit) {
         subsurfaceHead()->recheckDamageForSubsurfaces();
         popupHead()->recheckTree();
     }
+
+    if (HADDAMAGE && m_monitor && m_monitor->m_frameScheduler)
+        m_monitor->m_frameScheduler->onWindowCommit(m_self.lock());
 
     // tearing: if solitary, redraw it. This still might be a single surface window
     tearOnSurfaceCommit(wlSurface()->resource(), HADDAMAGE);

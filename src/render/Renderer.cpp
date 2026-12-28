@@ -40,6 +40,7 @@
 #include "../event/EventBus.hpp"
 #include "../helpers/MainLoopExecutor.hpp"
 #include "../output/Monitor.hpp"
+#include "../output/MonitorFrameScheduler.hpp"
 #include "../output/OutputCommitCoordinator.hpp"
 #include "../output/MonitorWindowTransaction.hpp"
 #include "../state/MonitorState.hpp"
@@ -2155,7 +2156,8 @@ void IHyprRenderer::renderMonitor(PHLMONITOR pMonitor, bool commit) {
 
     // needsFrame can be cleared by commits that didnt consume our damage like a
     // commit while a pageflip was in flight, so pending damage must keep the frame alive.
-    if (!pMonitor->m_output->needsFrame && pMonitor->m_forceFullFrames == 0 && !pMonitor->m_damage.hasChanged())
+    if (!pMonitor->m_output->needsFrame && pMonitor->m_forceFullFrames == 0 &&
+        (!pMonitor->m_damage.hasChanged() || (pMonitor->m_frameScheduler && pMonitor->m_frameScheduler->hasDeferred())))
         return;
 
     if (!pMonitor->m_commitCoordinator->canBeginFrame()) {
