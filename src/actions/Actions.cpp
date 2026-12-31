@@ -431,6 +431,7 @@ ActionResult Actions::moveToWorkspace(PHLWORKSPACE ws, bool silent, std::optiona
         Fullscreen::controller()->setFullscreenMode(window, FULLSCREENMODE);
 
         POLDWS->rememberFocusedWindow(POLDWS->getFirstWindow());
+        ws->rememberFocusedWindow(window);
 
         if (ws->type() == Workspace::eWorkspaceType::SPECIAL)
             State::Workspace::placementController()->setSpecialWorkspace(pMonitor, ws);
