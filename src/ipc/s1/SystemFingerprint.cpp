@@ -663,37 +663,13 @@ static std::string lineMonitors() {
 
         const auto& EDID = m->m_output->parsedEDID;
 
-        result += std::format("M{}:{} [{}/{}] {}x{}@{:.2f} s{} t{} {} 10{} V(c{}a{}) H(c{}a{}) E(h{}c{}b{}) cm:{} br{} TR{} DS{} HC{} EX{} MG{} mir:{} dp{} en{} nd{} be:{}",
-                              m->m_id,
-                              m->m_name,
-                              noSpaces(m->m_output->make),
-                              noSpaces(m->m_output->model),
-                              sc<int>(m->m_pixelSize.x),
-                              sc<int>(m->m_pixelSize.y),
-                              m->m_refreshRate,
-                              m->m_scale,
-                              sc<int>(m->m_transform),
-                              NFormatUtils::drmFormatToString(STATE.drmFormat),
-                              yn(m->m_enabled10bit),
-                              yn(m->m_output->vrrCapable),
-                              yn(STATE.adaptiveSync),
-                              yn(m->supportsHDR()),
-                              yn(m->inHDR()),
-                              yn(EDID.hdrMetadata.has_value()),
-                              yn(EDID.chromaticityCoords.has_value()),
-                              yn(EDID.supportsBT2020),
-                              NCMType::toString(m->m_cmType),
-                              m->m_sdrBrightness,
-                              yn(m->scanout().activelyTearing()),
-                              yn(m->scanout().directScanoutActive()),
-                              yn(!m->shouldUseSoftwareCursors()),
-                              yn(m->m_output->supportsExplicit),
-                              yn(m->isMultiGPU()),
-                              m->m_mirrorOf ? std::to_string(m->m_mirrorOf->m_id) : "-",
-                              yn(m->m_dpmsStatus),
-                              yn(m->m_enabled),
-                              yn(m->m_output->nonDesktop),
-                              StringUtils::backendStr(m->m_output->getBackend()->type()));
+        result += std::format("M{}:{} [{}/{}] {}x{}@{:.2f} s{} t{} {} 10{} V(c{}a{}) H(c{}a{}) E(h{}c{}b{}) cm:{} TR{} DS{} HC{} EX{} MG{} mir:{} dp{} en{} nd{} be:{}", m->m_id,
+                              m->m_name, noSpaces(m->m_output->make), noSpaces(m->m_output->model), sc<int>(m->m_pixelSize.x), sc<int>(m->m_pixelSize.y), m->m_refreshRate,
+                              m->m_scale, sc<int>(m->m_transform), NFormatUtils::drmFormatToString(STATE.drmFormat), yn(m->m_enabled10bit), yn(m->m_output->vrrCapable),
+                              yn(STATE.adaptiveSync), yn(m->supportsHDR()), yn(m->inHDR()), yn(EDID.hdrMetadata.has_value()), yn(EDID.chromaticityCoords.has_value()),
+                              yn(EDID.supportsBT2020), NCMType::toString(m->m_cmType), yn(m->scanout().activelyTearing()), yn(m->scanout().directScanoutActive()),
+                              yn(!m->shouldUseSoftwareCursors()), yn(m->m_output->supportsExplicit), yn(m->isMultiGPU()), m->m_mirrorOf ? std::to_string(m->m_mirrorOf->m_id) : "-",
+                              yn(m->m_dpmsStatus), yn(m->m_enabled), yn(m->m_output->nonDesktop), StringUtils::backendStr(m->m_output->getBackend()->type()));
     }
 
     return result;

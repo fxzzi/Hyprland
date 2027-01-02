@@ -38,20 +38,18 @@ namespace Config {
 
         eMonitorRuleComparisonResult compare(const CMonitorRule& other) const;
 
-        eAutoDirs                    m_autoDir       = DIR_AUTO_NONE;
-        std::string                  m_name          = "";
-        Vector2D                     m_resolution    = Vector2D();
-        Vector2D                     m_offset        = Vector2D(-INT32_MAX, -INT32_MAX);
-        float                        m_scale         = -1;
-        float                        m_refreshRate   = 60; // Hz
-        bool                         m_disabled      = false;
-        wl_output_transform          m_transform     = WL_OUTPUT_TRANSFORM_NORMAL;
-        std::string                  m_mirrorOf      = "";
-        bool                         m_enable10bit   = false;
-        NCMType::eCMType             m_cmType        = NCMType::CM_SRGB;
-        NTransferFunction::eTF       m_sdrEotf       = NTransferFunction::TF_AUTO;
-        float                        m_sdrSaturation = 1.F; // SDR -> HDR
-        float                        m_sdrBrightness = 1.F; // SDR -> HDR
+        eAutoDirs                    m_autoDir     = DIR_AUTO_NONE;
+        std::string                  m_name        = "";
+        Vector2D                     m_resolution  = Vector2D();
+        Vector2D                     m_offset      = Vector2D(-INT32_MAX, -INT32_MAX);
+        float                        m_scale       = -1;
+        float                        m_refreshRate = 60; // Hz
+        bool                         m_disabled    = false;
+        wl_output_transform          m_transform   = WL_OUTPUT_TRANSFORM_NORMAL;
+        std::string                  m_mirrorOf    = "";
+        bool                         m_enable10bit = false;
+        NCMType::eCMType             m_cmType      = NCMType::CM_SRGB;
+        NTransferFunction::eTF       m_sdrEotf     = NTransferFunction::TF_AUTO;
         Desktop::CReservedArea       m_reservedArea;
         std::string                  m_iccFile;
 

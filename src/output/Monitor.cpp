@@ -595,9 +595,6 @@ bool CMonitor::applyMonitorRuleSoft(Config::CMonitorRule&& pMonitorRule) {
         m_maxAvgLuminance = m_activeMonitorRule.m_maxAvgLuminance;
 
         applyCMType(m_cmType, m_sdrEotf);
-
-        m_sdrSaturation = m_activeMonitorRule.m_sdrSaturation;
-        m_sdrBrightness = m_activeMonitorRule.m_sdrBrightness;
     } else {
         auto image = NColorManagement::SImageDescription::fromICC(m_activeMonitorRule.m_iccFile);
         if (!image) {
@@ -1884,8 +1881,7 @@ bool CMonitor::needsUnmodifiedCopy() {
     if (*PKEEP != 2)
         return *PKEEP == 1;
 
-    const bool HAS_MODS = m_sdrMinLuminance != SDR_MIN_LUMINANCE || m_sdrMaxLuminance != SDR_MAX_LUMINANCE || (m_sdrBrightness > 0 && m_sdrBrightness != 1.0) ||
-        (m_sdrSaturation > 0 && m_sdrSaturation != 1.0);
+    const bool HAS_MODS = m_sdrMinLuminance != SDR_MIN_LUMINANCE || m_sdrMaxLuminance != SDR_MAX_LUMINANCE;
 
     if (!HAS_MODS)
         return false;

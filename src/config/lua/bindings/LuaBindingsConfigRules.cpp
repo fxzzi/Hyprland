@@ -116,12 +116,12 @@ namespace {
          }},
         {"sdrbrightness", []() -> ILuaConfigValue* { return new CLuaConfigFloat(1.F); },
          [](ILuaConfigValue* v, CMonitorRuleParser& p) {
-             p.rule().m_sdrBrightness = *sc<const Config::FLOAT*>(v->data());
+             Config::mgr()->warnDeprecated("sdrbrightness monitor field", "sdrbrightness was removed and has no effect, use sdr_max_luminance instead");
              return true;
          }},
         {"sdrsaturation", []() -> ILuaConfigValue* { return new CLuaConfigFloat(1.F); },
          [](ILuaConfigValue* v, CMonitorRuleParser& p) {
-             p.rule().m_sdrSaturation = *sc<const Config::FLOAT*>(v->data());
+             Config::mgr()->warnDeprecated("sdrsaturation monitor field", "sdrsaturation was removed and has no effect");
              return true;
          }},
         {"vrr", []() -> ILuaConfigValue* { return new CLuaConfigInt(-1, -1, 3); },

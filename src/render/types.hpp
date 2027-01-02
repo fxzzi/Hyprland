@@ -140,8 +140,5 @@ namespace Render {
         float                                maxLuminance    = 80;
         float                                dstMaxLuminance = 80;
         std::array<std::array<double, 3>, 3> dstPrimaries2XYZ;
-        bool                                 needsSDRmod             = false;
-        float                                sdrSaturation           = 1.0;
-        float                                sdrBrightnessMultiplier = 1.0;
     };
 }

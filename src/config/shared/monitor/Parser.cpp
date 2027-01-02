@@ -249,26 +249,6 @@ bool CMonitorRuleParser::parseCM(const std::string& value) {
     return true;
 }
 
-bool CMonitorRuleParser::parseSDRBrightness(const std::string& value) {
-    try {
-        m_rule.m_sdrBrightness = stof(value);
-    } catch (...) {
-        m_error += "invalid sdrbrightness ";
-        return false;
-    }
-    return true;
-}
-
-bool CMonitorRuleParser::parseSDRSaturation(const std::string& value) {
-    try {
-        m_rule.m_sdrSaturation = stof(value);
-    } catch (...) {
-        m_error += "invalid sdrsaturation ";
-        return false;
-    }
-    return true;
-}
-
 bool CMonitorRuleParser::parseVRR(const std::string& value) {
     if (!isNumber(value)) {
         m_error += "invalid vrr ";

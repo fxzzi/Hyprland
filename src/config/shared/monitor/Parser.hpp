@@ -16,8 +16,6 @@ namespace Config {
         bool                       parseTransform(const std::string& value);
         bool                       parseBitdepth(const std::string& value);
         bool                       parseCM(const std::string& value);
-        bool                       parseSDRBrightness(const std::string& value);
-        bool                       parseSDRSaturation(const std::string& value);
         bool                       parseVRR(const std::string& value);
         bool                       parseICC(const std::string& value);
 

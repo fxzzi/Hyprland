@@ -2015,10 +2015,6 @@ SCMSettings IHyprRenderer::getCMSettings(CRenderContext& ctx, const NColorManage
     auto        matrix = imageDescription->getPrimaries()->convertMatrix(targetImageDescription->getPrimaries());
     auto        toXYZ  = targetImageDescription->getPrimaries()->value().toXYZ();
 
-    const bool  needsMod = needsSDRmod &&
-        ((ctx.m_data.pMonitor->m_sdrSaturation > 0 && ctx.m_data.pMonitor->m_sdrSaturation != 1.0f) ||
-         (ctx.m_data.pMonitor->m_sdrBrightness > 0 && ctx.m_data.pMonitor->m_sdrBrightness != 1.0f));
-
     const float srcTFMin = imageDescription->value().getTFMinLuminance(needsSDRmod ? sdrMinLuminance : -1);
     const float srcTFMax = imageDescription->value().getTFMaxLuminance(needsSDRmod ? sdrMaxLuminance : -1);
 
@@ -2063,14 +2059,11 @@ SCMSettings IHyprRenderer::getCMSettings(CRenderContext& ctx, const NColorManage
         .dstRefLuminance = targetImageDescription->value().luminances.reference,
         .convertMatrix   = matrix.mat(),
 
-        .needsTonemap            = tonemapMode != 0 && needsTonemap,
-        .tonemapMode             = tonemapMode,
-        .maxLuminance            = needsTonemap && tonemapMode == 2 ? dstMaxLuminance : scaledMaxLuminance,
-        .dstMaxLuminance         = dstMaxLuminance,
-        .dstPrimaries2XYZ        = toXYZ.mat(),
-        .needsSDRmod             = needsMod,
-        .sdrSaturation           = needsSDRmod && ctx.m_data.pMonitor->m_sdrSaturation > 0 ? ctx.m_data.pMonitor->m_sdrSaturation : 1.0f,
-        .sdrBrightnessMultiplier = needsSDRmod && ctx.m_data.pMonitor->m_sdrBrightness > 0 ? ctx.m_data.pMonitor->m_sdrBrightness : 1.0f,
+        .needsTonemap     = tonemapMode != 0 && needsTonemap,
+        .tonemapMode      = tonemapMode,
+        .maxLuminance     = needsTonemap && tonemapMode == 2 ? dstMaxLuminance : scaledMaxLuminance,
+        .dstMaxLuminance  = dstMaxLuminance,
+        .dstPrimaries2XYZ = toXYZ.mat(),
     };
 
     ctx.m_cmSettingsCache.push_back({
@@ -2937,8 +2930,8 @@ SP<GPU::ITexture> IHyprRenderer::renderSplash(const std::function<SP<GPU::ITextu
     return tex;
 }
 
-// color, source and target description, SDR min and max luminance, saturation, brightness
-using ColorConversionKey = std::tuple<float, float, float, float, uint64_t, uint64_t, float, int, float, float>;
+// color, source and target description, SDR min and max luminance
+using ColorConversionKey = std::tuple<float, float, float, float, uint64_t, uint64_t, float, int>;
 
 struct SColorConversionKeyHash {
     size_t operator()(const ColorConversionKey& key) const {
@@ -2980,16 +2973,7 @@ CHyprColor IHyprRenderer::getConvertedColor(CRenderContext& ctx, const CHyprColo
     const float              SDRMINLUMINANCE = PMONITOR ? PMONITOR->m_sdrMinLuminance : -1.F;
     const int                SDRMAXLUMINANCE = PMONITOR ? PMONITOR->m_sdrMaxLuminance : -1;
     const ColorConversionKey key             = {
-        color.r,
-        color.g,
-        color.b,
-        color.a,
-        SRC_DESCR->id(),
-        DESCR->id(),
-        SDRMINLUMINANCE,
-        SDRMAXLUMINANCE,
-        PMONITOR ? PMONITOR->m_sdrSaturation : 1.F,
-        PMONITOR ? PMONITOR->m_sdrBrightness : 1.F,
+        color.r, color.g, color.b, color.a, SRC_DESCR->id(), DESCR->id(), SDRMINLUMINANCE, SDRMAXLUMINANCE,
     };
 
     if (const auto IT = colorConversionCache.find(key); IT != colorConversionCache.end())

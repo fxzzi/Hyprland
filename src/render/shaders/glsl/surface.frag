@@ -62,7 +62,7 @@ uniform int   motionSamples;
 const int sourceTF = SOURCE_TF;
 const int targetTF = TARGET_TF;
 
-#if USE_TONEMAP || USE_SDR_MOD
+#if USE_TONEMAP
 uniform mat3 targetPrimariesXYZ;
 #else
 const mat3 targetPrimariesXYZ = mat3(0.0);
@@ -112,17 +112,13 @@ void main() {
                           ,
                           iccLut3D, iccLutSize
 #else
-#if USE_TONEMAP || USE_SDR_MOD
+#if USE_TONEMAP
                           ,
                           targetPrimariesXYZ
 #endif
 #if USE_TONEMAP
                           ,
                           maxLuminance, dstMaxLuminance, dstRefLuminance, tonemapMode
-#endif
-#if USE_SDR_MOD
-                          ,
-                          sdrSaturation, sdrBrightnessMultiplier
 #endif
 #endif
         );

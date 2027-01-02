@@ -20,17 +20,13 @@ vec4
               ,
               highp sampler3D iccLut3D, float iccLutSize
 #else
-#if USE_TONEMAP || USE_SDR_MOD
+#if USE_TONEMAP
               ,
               mat3 targetPrimariesXYZ
 #endif
 #if USE_TONEMAP
               ,
               float maxLuminance, float dstMaxLuminance, float dstRefLuminance, int tonemapMode
-#endif
-#if USE_SDR_MOD
-              ,
-              float sdrSaturation, float sdrBrightnessMultiplier
 #endif
 #endif
 #endif
@@ -108,17 +104,13 @@ vec4
                              ,
                              iccLut3D, iccLutSize
 #else
-#if USE_TONEMAP || USE_SDR_MOD
+#if USE_TONEMAP
                              ,
                              targetPrimariesXYZ
 #endif
 #if USE_TONEMAP
                              ,
                              maxLuminance, dstMaxLuminance, dstRefLuminance, tonemapMode
-#endif
-#if USE_SDR_MOD
-                             ,
-                             sdrSaturation, sdrBrightnessMultiplier
 #endif
 #endif
     );

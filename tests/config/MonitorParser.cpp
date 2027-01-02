@@ -217,16 +217,6 @@ TEST(Config, monitorParserVRR) {
     EXPECT_FALSE(p4.rule().m_vrr.has_value());
 }
 
-TEST(Config, monitorParserSDRBrightness) {
-    CMonitorRuleParser parser("DP-1");
-    EXPECT_TRUE(parser.parseSDRBrightness("1.5"));
-    EXPECT_FLOAT_EQ(parser.rule().m_sdrBrightness, 1.5f);
-
-    CMonitorRuleParser p2("DP-1");
-    EXPECT_FALSE(p2.parseSDRBrightness("notanumber"));
-    EXPECT_TRUE(p2.getError().has_value());
-}
-
 TEST(Config, monitorParserICC) {
     CMonitorRuleParser p1("DP-1");
     EXPECT_TRUE(p1.parseICC("/path/to/profile.icc"));

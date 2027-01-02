@@ -278,8 +278,6 @@ std::string CCommandFormatter::getMonitorData(PHLMONITOR m, eHyprCtlOutputFormat
     "mirrorOf": "{}",
     "availableModes": [{}],
     "colorManagementPreset": "{}",
-    "sdrBrightness": {},
-    "sdrSaturation": {},
     "sdrMinLuminance": {},
     "sdrMaxLuminance": {},
     "hardwareCursorsInUse": {},
@@ -332,7 +330,7 @@ std::string CCommandFormatter::getMonitorData(PHLMONITOR m, eHyprCtlOutputFormat
             tf(!m->m_enabled),
             NFormatUtils::drmFormatToString(m->m_output->state->state().drmFormat),
             m->m_mirrorOf ? std::format("{}", m->m_mirrorOf->m_id) : "none",
-            availableModesForOutput(m, format), (NCMType::toString(m->m_activeCMType)), (m->m_sdrBrightness), (m->m_sdrSaturation), (m->m_sdrMinLuminance), (m->m_sdrMaxLuminance),
+            availableModesForOutput(m, format), (NCMType::toString(m->m_activeCMType)), (m->m_sdrMinLuminance), (m->m_sdrMaxLuminance),
             tf(!m->shouldUseSoftwareCursors()),
             StringUtils::backendStr(m->m_output->getBackend()->type()),
             tf(m->m_output->parsedEDID.hdrMetadata.has_value()),
@@ -347,7 +345,7 @@ std::string CCommandFormatter::getMonitorData(PHLMONITOR m, eHyprCtlOutputFormat
             "dpmsStatus: {}\n\tvrr: {}\n\tsolitary: {:x}\n\tsolitaryBlockedBy: {}\n\tactivelyTearing: {}\n\ttearingBlockedBy: {}\n\tdirectScanoutTo: "
             "{:x}\n\tdirectScanoutBlockedBy: {}\n\tdisabled: "
             "{}\n\tcurrentFormat: {}\n\tmirrorOf: "
-            "{}\n\tavailableModes: {}\n\tcolorManagementPreset: {}\n\tsdrBrightness: {}\n\tsdrSaturation: {}\n\tsdrMinLuminance: {}\n\tsdrMaxLuminance: "
+            "{}\n\tavailableModes: {}\n\tcolorManagementPreset: {}\n\tsdrMinLuminance: {}\n\tsdrMaxLuminance: "
             "{}\n\thardwareCursorsInUse: {}\n\thardwareDetails:\n\t\tbackend: {}\n\t\thdr: {}\n\t\tchroma: {}\n\t\tbt2020: {}\n\t\tvrrCapable: {}\n\n",
             m->m_name,
             m->m_id,
@@ -382,8 +380,7 @@ std::string CCommandFormatter::getMonitorData(PHLMONITOR m, eHyprCtlOutputFormat
             !m->m_enabled,
             NFormatUtils::drmFormatToString(m->m_output->state->state().drmFormat),
             m->m_mirrorOf ? std::format("{}", m->m_mirrorOf->m_id) : "none",
-            availableModesForOutput(m, format), (NCMType::toString(m->m_activeCMType)), (m->m_sdrBrightness), (m->m_sdrSaturation), (m->m_sdrMinLuminance), (m->m_sdrMaxLuminance),
-            (!m->shouldUseSoftwareCursors()),
+            availableModesForOutput(m, format), (NCMType::toString(m->m_activeCMType)), (m->m_sdrMinLuminance), (m->m_sdrMaxLuminance), (!m->shouldUseSoftwareCursors()),
             StringUtils::backendStr(m->m_output->getBackend()->type()),
             yn(m->m_output->parsedEDID.hdrMetadata.has_value()),
             yn(m->m_output->parsedEDID.chromaticityCoords.has_value()),

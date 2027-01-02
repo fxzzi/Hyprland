@@ -6,7 +6,6 @@
 #include <hyprutils/memory/UniquePtr.hpp>
 #include <map>
 #include <vector>
-#include <numeric>
 #include <algorithm>
 #include <numbers>
 
@@ -476,19 +475,6 @@ static RGBAColor fromLinearNit(RGBAColor color, eTransferFunction tf, Render::ST
     return color;
 }
 
-static RGBAColor saturate(RGBAColor color, std::array<std::array<double, 3>, 3> primaries, float saturation) {
-    if (saturation == 1.0)
-        return color;
-
-    std::array<double, 3> colorArr   = {color.v[0], color.v[1], color.v[2]};
-    std::array<double, 3> brightness = {primaries[1][0], primaries[1][1], primaries[1][2]};
-    const auto            Y          = std::inner_product(colorArr.begin(), colorArr.end(), brightness.begin(), 0.0);
-    for (uint i = 0; i <= 2; i++) {
-        color.v[i] = (color.v[i] * saturation) + (Y * (1.0 - saturation));
-    }
-    return color;
-}
-
 static RGBAColor tonemap(RGBAColor color, std::array<std::array<double, 3>, 3> dstXYZ, float maxLuminance, float dstMaxLuminance, float dstRefLuminance) {
     // TODO source color is expected to be in sRGB colorspace and tonemapping shouldn't be needed
     return color;
@@ -513,10 +499,6 @@ RGBAColor NColorManagement::convertColor(RGBAColor color, PImageDescription srcD
             color = tonemap(color, settings.dstPrimaries2XYZ, settings.maxLuminance, settings.dstMaxLuminance, settings.dstRefLuminance);
 
         color = fromLinearNit(color, dstDesc->value().transferFunction, settings.dstTFRange, settings.bt1886Black);
-        if (settings.needsSDRmod) {
-            color = saturate(color, settings.dstPrimaries2XYZ, settings.sdrSaturation);
-            color *= settings.sdrBrightnessMultiplier;
-        }
     }
     return color;
 }
@@ -538,7 +520,7 @@ bool NColorManagement::isNoOpConversion(PImageDescription srcDesc, PImageDescrip
     if (srcDesc->value().icc.present || dstDesc->value().icc.present)
         return false;
 
-    return settings.sourceTF == settings.targetTF && srcDesc->getPrimaries()->id() == dstDesc->getPrimaries()->id() && !settings.needsTonemap && !settings.needsSDRmod //
+    return settings.sourceTF == settings.targetTF && srcDesc->getPrimaries()->id() == dstDesc->getPrimaries()->id() && !settings.needsTonemap //
         && luminanceNear(settings.srcTFRange.min, settings.dstTFRange.min) && luminanceNear(settings.srcTFRange.max, settings.dstTFRange.max);
 }
 

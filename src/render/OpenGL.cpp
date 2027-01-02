@@ -1338,8 +1338,6 @@ void CHyprOpenGLImpl::passCMUniforms(WP<CShader> shader, const NColorManagement:
     shader->setUniformFloat(SHADER_MAX_LUMINANCE, settings.maxLuminance);
     shader->setUniformFloat(SHADER_DST_MAX_LUMINANCE, settings.dstMaxLuminance);
     shader->setUniformInt(SHADER_TONEMAP_MODE, settings.tonemapMode);
-    shader->setUniformFloat(SHADER_SDR_SATURATION, settings.sdrSaturation);
-    shader->setUniformFloat(SHADER_SDR_BRIGHTNESS, settings.sdrBrightnessMultiplier);
 
     if (!targetImageDescription->value().icc.present) {
         const auto cacheKey = std::pair{imageDescription->getPrimaries()->id(), targetImageDescription->getPrimaries()->id()};
@@ -1589,9 +1587,6 @@ WP<CShader> CHyprOpenGLImpl::renderToFBInternal(CRenderContext& ctx, SP<GPU::ITe
         else {
             if (settings.needsTonemap || mirrorOnlyTonemap)
                 shaderFeatures |= SH_FEAT_TONEMAP;
-
-            if (!data.finalMonitorCM && settings.needsSDRmod)
-                shaderFeatures |= SH_FEAT_SDR_MOD;
         }
 
         if (!shader)
@@ -2077,8 +2072,6 @@ static SShaderVariant getDecoVariant(CRenderContext& ctx) {
     else {
         if (settings.needsTonemap)
             features |= SH_FEAT_TONEMAP;
-        if (settings.needsSDRmod)
-            features |= SH_FEAT_SDR_MOD;
     }
     return {.features = features, .sourceTF = settings.sourceTF, .targetTF = settings.targetTF};
 }

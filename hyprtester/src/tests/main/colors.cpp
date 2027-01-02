@@ -24,6 +24,6 @@ TEST_CASE(monitorsColorManagement) {
     std::this_thread::sleep_for(std::chrono::milliseconds(500));
 
     ASSERT_CONTAINS(monitorsSpec, R"("colorManagementPreset": )");
-    ASSERT_CONTAINS(monitorsSpec, R"("sdrBrightness": )");
-    ASSERT_CONTAINS(monitorsSpec, R"("sdrSaturation": )");
+    ASSERT_NOT_CONTAINS(monitorsSpec, R"("sdrBrightness": )");
+    ASSERT_NOT_CONTAINS(monitorsSpec, R"("sdrSaturation": )");
 }

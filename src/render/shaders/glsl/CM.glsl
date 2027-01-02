@@ -14,11 +14,6 @@ uniform highp sampler3D iccLut3D;
 uniform float           iccLutSize;
 #endif
 
-#if USE_SDR_MOD
-uniform float sdrSaturation;
-uniform float sdrBrightnessMultiplier;
-#endif
-
 #if USE_TONEMAP
 uniform float maxLuminance;
 uniform float dstMaxLuminance;

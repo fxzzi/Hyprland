@@ -61,7 +61,6 @@ std::string CShaderLoader::getDefines(const SShaderVariant& variant) {
         {"USE_ROUNDING", SH_FEAT_ROUNDING},
         {"USE_CM", SH_FEAT_CM},
         {"USE_TONEMAP", SH_FEAT_TONEMAP},
-        {"USE_SDR_MOD", SH_FEAT_SDR_MOD},
         {"USE_BLUR", SH_FEAT_BLUR},
         {"USE_ICC", SH_FEAT_ICC},
         {"USE_MIRROR", SH_FEAT_MIRROR},
@@ -133,7 +132,7 @@ std::string CShaderLoader::process(const std::string& filename, const std::map<s
 std::string CShaderLoader::getVariantSource(ePreparedFragmentShader frag, SShaderVariant variant) {
     static const auto PCM = CConfigValue<Config::BOOL>("render:cm_enabled");
     if (!*PCM)
-        variant.features &= ~(SH_FEAT_CM | SH_FEAT_TONEMAP | SH_FEAT_SDR_MOD);
+        variant.features &= ~(SH_FEAT_CM | SH_FEAT_TONEMAP);
 
     // without CM the transfer functions are unused, keep them at the default so identical
     // shaders end up with identical source
