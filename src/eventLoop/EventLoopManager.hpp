@@ -55,6 +55,7 @@ namespace EventLoop {
         ~CEventLoopManager();
 
         void enterLoop();
+        void flushClients();
 
         // Note: timers are held weakly. Keep the SP alive for as long as the timer should fire.
         void addTimer(SP<CEventLoopTimer> timer);

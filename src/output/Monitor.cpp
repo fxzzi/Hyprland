@@ -210,6 +210,8 @@ void CMonitor::onConnect(bool noRule) {
         m_frameScheduler->onPresented();
 
         m_events.presented.emit(Time::fromTimespec(&ts));
+
+        EventLoop::mgr()->flushClients();
     });
 
     m_listeners.destroy = m_output->events.destroy.listen([this] {
